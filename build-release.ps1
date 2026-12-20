@@ -10,8 +10,7 @@ param(
     [switch]$Publish
 )
 
-# Native Tools wie git schreiben Hinweise nach stderr; Erfolg wird über Exit-Codes geprüft.
-$ErrorActionPreference = 'Continue'
+$ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $project = Join-Path $root 'WaoPlayer\WaoPlayer.csproj'
 $dist = Join-Path $root 'dist'
@@ -69,19 +68,21 @@ if ($match.Success) {
 $notesFile = Join-Path $dist 'release-notes.md'
 [IO.File]::WriteAllText($notesFile, $notes, (New-Object Text.UTF8Encoding $false))
 
-gh auth status 2>&1 | Out-Null
+# stderr nativer Programme nicht in den Fehlerstrom umleiten: unter Stop würde
+# ein fehlendes Tag oder Release das Skript sonst vor der Exit-Code-Prüfung beenden.
+gh auth status | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'Nicht bei GitHub angemeldet. Bitte zuerst: gh auth login' }
 
 $tag = "v$version"
-git -C $root rev-parse -q --verify "refs/tags/$tag" 2>&1 | Out-Null
+git -C $root rev-parse -q --verify "refs/tags/$tag" | Out-Null
 if ($LASTEXITCODE -ne 0) {
-    git -C $root tag -a $tag -m "WAO Player $version" 2>&1 | Out-Null
+    git -C $root tag -a $tag -m "WAO Player $version"
     if ($LASTEXITCODE -ne 0) { throw 'git tag fehlgeschlagen.' }
 }
-git -C $root push origin HEAD --tags 2>&1 | Out-Null
+git -C $root push origin HEAD --tags
 if ($LASTEXITCODE -ne 0) { throw 'git push fehlgeschlagen.' }
 
-gh release view $tag 2>&1 | Out-Null
+gh release view $tag | Out-Null
 if ($LASTEXITCODE -eq 0) {
     gh release upload $tag $setup --clobber
 } else {
