@@ -67,7 +67,7 @@ if ($match.Success) {
     if ($lines) { $notes = ($lines -join "`n") }
 }
 $notesFile = Join-Path $dist 'release-notes.md'
-Set-Content -Path $notesFile -Value $notes -Encoding UTF8
+[IO.File]::WriteAllText($notesFile, $notes, (New-Object Text.UTF8Encoding $false))
 
 gh auth status 2>&1 | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'Nicht bei GitHub angemeldet. Bitte zuerst: gh auth login' }
