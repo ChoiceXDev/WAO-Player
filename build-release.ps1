@@ -10,7 +10,8 @@ param(
     [switch]$Publish
 )
 
-$ErrorActionPreference = 'Stop'
+# Native Tools wie git schreiben Hinweise nach stderr; Erfolg wird über Exit-Codes geprüft.
+$ErrorActionPreference = 'Continue'
 $root = $PSScriptRoot
 $project = Join-Path $root 'WaoPlayer\WaoPlayer.csproj'
 $dist = Join-Path $root 'dist'
@@ -68,19 +69,19 @@ if ($match.Success) {
 $notesFile = Join-Path $dist 'release-notes.md'
 Set-Content -Path $notesFile -Value $notes -Encoding UTF8
 
-gh auth status | Out-Null
+gh auth status 2>&1 | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'Nicht bei GitHub angemeldet. Bitte zuerst: gh auth login' }
 
 $tag = "v$version"
-git -C $root rev-parse $tag 2>$null | Out-Null
+git -C $root rev-parse -q --verify "refs/tags/$tag" 2>&1 | Out-Null
 if ($LASTEXITCODE -ne 0) {
-    git -C $root tag -a $tag -m "WAO Player $version"
+    git -C $root tag -a $tag -m "WAO Player $version" 2>&1 | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'git tag fehlgeschlagen.' }
 }
-git -C $root push origin HEAD --tags
+git -C $root push origin HEAD --tags 2>&1 | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'git push fehlgeschlagen.' }
 
-gh release view $tag 2>$null | Out-Null
+gh release view $tag 2>&1 | Out-Null
 if ($LASTEXITCODE -eq 0) {
     gh release upload $tag $setup --clobber
 } else {
