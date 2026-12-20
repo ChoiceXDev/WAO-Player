@@ -1,0 +1,15 @@
+bin/
+obj/
+.vs/
+dist/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.pdb
+[Dd]ebug/
+[Rr]elease/
+/WAO-Player.exe
+/Assets/
+_*.html
+_*_files/
