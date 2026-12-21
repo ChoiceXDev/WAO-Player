@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>WAO Player</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <section id="select">
+    <header>
+      <div>
+        <h1>WAO Player</h1>
+        <p>Sender wählen und den Stream starten</p>
+      </div>
+      <img id="header-logo" alt="WAO" />
+    </header>
+    <div id="stations"></div>
+  </section>
+
+  <section id="player" class="hidden">
+    <header>
+      <img id="station-logo" alt="" />
+      <div>
+        <div id="greeting"></div>
+        <div id="status-line">Playlist</div>
+      </div>
+      <div class="header-actions">
+        <button id="wish-btn">Grüße & Wünsche</button>
+        <button id="login-btn">WAO Login</button>
+        <button id="switch-btn">Sender</button>
+      </div>
+    </header>
+
+    <article class="card dj">
+      <img id="dj-image" alt="" />
+      <div>
+        <div class="caption">DJ</div>
+        <div id="dj-name">-</div>
+        <div id="show-name">-</div>
+        <div id="genre">-</div>
+      </div>
+    </article>
+
+    <div class="split">
+      <article class="card">
+        <div class="caption">Aktueller Track</div>
+        <img id="cover" alt="" />
+        <div id="track-title">-</div>
+        <div id="track-artist">-</div>
+      </article>
+      <article class="card">
+        <div class="caption">Nächste Show</div>
+        <div id="next-time">-</div>
+        <div id="next-dj">-</div>
+        <div id="next-show">-</div>
+      </article>
+    </div>
+
+    <article class="card">
+      <div class="caption">Zuletzt gespielt</div>
+      <div id="history"></div>
+    </article>
+
+    <article class="card controls">
+      <button id="play-btn">Play</button>
+      <button id="mute-btn">Mute</button>
+      <label>Lautstärke <input id="volume" type="range" min="0" max="100" value="80" /></label>
+      <label>Ausgabe <select id="device"></select></label>
+    </article>
+  </section>
+
+  <div id="update" class="hidden"></div>
+  <div id="version-footer">WAO Player 1.0.0  ·  ChoiceX  ·  © 2026 ChoiceX</div>
+
+  <div id="credits" class="modal hidden">
+    <div class="modal-card">
+      <h2>WAO Player 1.0.0</h2>
+      <p>Copyright und Credits: ChoiceX (Sascha Ue.)</p>
+      <p class="muted">Fragen an</p>
+      <p><a href="mailto:info@ChoiceX.eu">Mail: info@ChoiceX.eu</a></p>
+      <p><a href="https://t.me/Ch0iceX">Telegram: @Ch0iceX</a></p>
+      <p>Discord: choicex</p>
+      <div id="changelog" class="hidden">
+        <h3>Was ist neu</h3>
+        <p><strong>Version 1.0.0</strong></p>
+        <p>• Erste Version mit Senderwahl, Stream, DJ, Track, Playlist, Lautstärke und Ausgabegerät</p>
+        <p>• WAO-Login, Grüße und Wünsche</p>
+        <p>• Installer für die Weitergabe, .NET ist enthalten</p>
+      </div>
+      <div class="actions">
+        <button id="changelog-btn">Changelog</button>
+        <button id="credits-close">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="login" class="modal hidden">
+    <div class="modal-card">
+      <h2>WAO Login</h2>
+      <input id="email" placeholder="E-Mail" />
+      <input id="password" type="password" placeholder="Passwort" />
+      <div class="actions">
+        <button id="login-save">Anmelden</button>
+        <button id="login-close">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="wish" class="modal hidden">
+    <div class="modal-card">
+      <h2>Grüße & Wünsche</h2>
+      <input id="wish-artist" placeholder="Artist" />
+      <input id="wish-track" placeholder="Track" />
+      <textarea id="wish-message" placeholder="Nachricht"></textarea>
+      <div class="actions">
+        <button id="wish-send">Senden</button>
+        <button id="wish-close">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audio"></audio>
+  <script src="app.js"></script>
+</body>
+</html>

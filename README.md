@@ -27,3 +27,7 @@ Voraussetzungen: .NET 8 SDK, Inno Setup 6, GitHub CLI (`gh`).
 ```
 
 Die Versionsnummer steht in `WaoPlayer\WaoPlayer.csproj`. Neue Einträge kommen in `WaoPlayer\Changelog.cs`. Das GitHub-Repo für die Update-Prüfung steht in `WaoPlayer\update-config.json`.
+
+## macOS
+
+Die Mac-Version liegt als Electron-App unter `mac\`. Die DMG-Dateien werden auf einem macOS-Runner gebaut. Ohne Apple-Zertifikat ist die App unsigniert: DMG öffnen, die App in den Programme-Ordner ziehen, beim ersten Start Rechtsklick und **Öffnen** wählen.

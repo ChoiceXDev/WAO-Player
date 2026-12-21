@@ -1,0 +1,45 @@
+{
+  "name": "wao-player",
+  "productName": "WAO Player",
+  "version": "1.0.0",
+  "description": "Webradio-Player für TechnoBase.FM, HouseTime.FM, HardBase.FM und TranceBase.FM",
+  "main": "main.js",
+  "author": "ChoiceX",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist:mac": "electron-builder --mac dmg --x64 --arm64"
+  },
+  "build": {
+    "appId": "fm.choicex.waoplayer",
+    "productName": "WAO Player",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "assets/**/*",
+      "update-config.json"
+    ],
+    "mac": {
+      "category": "public.app-category.music",
+      "icon": "assets/wao-player-icon.png",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": ["x64", "arm64"]
+        }
+      ],
+      "artifactName": "WAO-Player-${version}-mac-${arch}.${ext}",
+      "identity": null,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  }
+}
