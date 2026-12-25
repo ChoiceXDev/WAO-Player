@@ -27,7 +27,7 @@ internal sealed class LoginForm : Form
 
         var title = new Label
         {
-            Text = $"Anmelden bei {stationName}",
+            Text = "Anmelden bei We aRe oNe",
             Font = Theme.HeadingFont,
             AutoSize = true,
             Location = new Point(24, 20)

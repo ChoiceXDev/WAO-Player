@@ -1,7 +1,7 @@
 {
   "name": "wao-player",
   "productName": "ChoiceX - We aRe oNe - Player",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Webradio-Player für TechnoBase.FM, HouseTime.FM, HardBase.FM und TranceBase.FM",
   "main": "main.js",
   "author": "ChoiceX",

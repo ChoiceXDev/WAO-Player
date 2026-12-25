@@ -27,31 +27,51 @@ internal sealed class WaoAccountService : IDisposable
 
     private readonly Dictionary<string, StationSession> _sessions = new(StringComparer.OrdinalIgnoreCase);
     private readonly AccountStore _store = new();
+    private string? _sessionEmail;
+    private string? _sessionPassword;
+    private bool _sessionRememberMe;
 
     public bool IsLoggedIn(Station station) =>
         _sessions.TryGetValue(station.Id, out var session) && session.LoggedIn;
 
-    public string? GetDisplayName(Station station) =>
-        _sessions.TryGetValue(station.Id, out var session) ? session.DisplayName : null;
+    public string? GetDisplayName(Station station)
+    {
+        if (_sessions.TryGetValue(station.Id, out var session) && !string.IsNullOrWhiteSpace(session.DisplayName))
+        {
+            return session.DisplayName;
+        }
 
-    public SavedAccount? GetSavedAccount(Station station) => _store.Load(station.Id);
+        return _sessions.Values.Select(item => item.DisplayName).FirstOrDefault(name => !string.IsNullOrWhiteSpace(name));
+    }
+
+    public SavedAccount? GetSavedAccount() => _store.Load();
 
     public async Task EnsureSessionAsync(Station station, CancellationToken cancellationToken)
     {
-        if (IsLoggedIn(station))
+        if (IsLoggedIn(station) && Station.All.All(IsLoggedIn))
         {
             return;
         }
 
-        var saved = _store.Load(station.Id);
-        if (saved is null || !saved.RememberMe)
+        var email = _sessionEmail;
+        var password = _sessionPassword;
+        var rememberMe = _sessionRememberMe;
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
         {
-            return;
+            var saved = _store.Load();
+            if (saved is null || !saved.RememberMe)
+            {
+                return;
+            }
+
+            email = saved.Email;
+            password = saved.Password;
+            rememberMe = true;
         }
 
         try
         {
-            await LoginAsync(station, saved.Email, saved.Password, true, cancellationToken).ConfigureAwait(false);
+            await LoginAsync(station, email, password, rememberMe, cancellationToken).ConfigureAwait(false);
         }
         catch
         {
@@ -60,6 +80,53 @@ internal sealed class WaoAccountService : IDisposable
     }
 
     public async Task LoginAsync(Station station, string email, string password, bool rememberMe, CancellationToken cancellationToken)
+    {
+        await LoginStationAsync(station, email, password, rememberMe, cancellationToken).ConfigureAwait(false);
+
+        foreach (var other in Station.All)
+        {
+            if (string.Equals(other.Id, station.Id, StringComparison.OrdinalIgnoreCase) || IsLoggedIn(other))
+            {
+                continue;
+            }
+
+            try
+            {
+                await LoginStationAsync(other, email, password, rememberMe, cancellationToken).ConfigureAwait(false);
+            }
+            catch
+            {
+                // Die aktuelle Stage ist angemeldet; die übrigen Stages folgen beim Wechsel.
+            }
+        }
+
+        _sessionEmail = email;
+        _sessionPassword = password;
+        _sessionRememberMe = rememberMe;
+        if (rememberMe)
+        {
+            _store.Save(new SavedAccount(email, password, true));
+        }
+        else
+        {
+            _store.Clear();
+        }
+    }
+
+    public async Task LogoutAsync(Station station, CancellationToken cancellationToken)
+    {
+        foreach (var current in Station.All)
+        {
+            await LogoutStationAsync(current, cancellationToken).ConfigureAwait(false);
+        }
+
+        _sessionEmail = null;
+        _sessionPassword = null;
+        _sessionRememberMe = false;
+        _store.Clear();
+    }
+
+    private async Task LoginStationAsync(Station station, string email, string password, bool rememberMe, CancellationToken cancellationToken)
     {
         var session = GetOrCreateSession(station);
         session.LoggedIn = false;
@@ -103,43 +170,35 @@ internal sealed class WaoAccountService : IDisposable
 
         session.LoggedIn = true;
         session.DisplayName = await LoadDisplayNameAsync(session, station, cancellationToken).ConfigureAwait(false);
-        if (rememberMe)
-        {
-            _store.Save(station.Id, new SavedAccount(email, password, true));
-        }
-        else
-        {
-            _store.Clear(station.Id);
-        }
     }
 
-    public async Task LogoutAsync(Station station, CancellationToken cancellationToken)
+    private async Task LogoutStationAsync(Station station, CancellationToken cancellationToken)
     {
-        if (_sessions.TryGetValue(station.Id, out var session))
+        if (!_sessions.TryGetValue(station.Id, out var session))
         {
-            try
-            {
-                var html = await GetStringAsync(session, station.BaseUrl + "/", cancellationToken).ConfigureAwait(false);
-                var token = ExtractCsrfToken(html);
-                var url = station.BaseUrl + "/index.php?option=com_users&task=user.logout";
-                if (!string.IsNullOrWhiteSpace(token))
-                {
-                    url += "&" + token + "=1";
-                }
-
-                using var response = await session.Client.GetAsync(url, cancellationToken).ConfigureAwait(false);
-            }
-            catch
-            {
-                // Local logout still proceeds.
-            }
-
-            session.LoggedIn = false;
-            session.DisplayName = null;
-            session.ResetClient();
+            return;
         }
 
-        _store.Clear(station.Id);
+        try
+        {
+            var html = await GetStringAsync(session, station.BaseUrl + "/", cancellationToken).ConfigureAwait(false);
+            var token = ExtractCsrfToken(html);
+            var url = station.BaseUrl + "/index.php?option=com_users&task=user.logout";
+            if (!string.IsNullOrWhiteSpace(token))
+            {
+                url += "&" + token + "=1";
+            }
+
+            using var response = await session.Client.GetAsync(url, cancellationToken).ConfigureAwait(false);
+        }
+        catch
+        {
+            // Local logout still proceeds.
+        }
+
+        session.LoggedIn = false;
+        session.DisplayName = null;
+        session.ResetClient();
     }
 
     public async Task<string> SendWishAsync(
@@ -621,53 +680,62 @@ internal sealed class AccountStore
         "WAO Player",
         "accounts.bin");
 
-    public SavedAccount? Load(string stationId)
-    {
-        var all = ReadAll();
-        return all.TryGetValue(stationId, out var account) ? account : null;
-    }
-
-    public void Save(string stationId, SavedAccount account)
-    {
-        var all = ReadAll();
-        all[stationId] = account;
-        WriteAll(all);
-    }
-
-    public void Clear(string stationId)
-    {
-        var all = ReadAll();
-        if (all.Remove(stationId))
-        {
-            WriteAll(all);
-        }
-    }
-
-    private Dictionary<string, SavedAccount> ReadAll()
+    public SavedAccount? Load()
     {
         try
         {
             if (!File.Exists(_path))
             {
-                return new Dictionary<string, SavedAccount>(StringComparer.OrdinalIgnoreCase);
+                return null;
             }
 
             var protectedBytes = File.ReadAllBytes(_path);
             var json = Encoding.UTF8.GetString(ProtectedData.Unprotect(protectedBytes, null, DataProtectionScope.CurrentUser));
-            return JsonSerializer.Deserialize<Dictionary<string, SavedAccount>>(json)
-                   ?? new Dictionary<string, SavedAccount>(StringComparer.OrdinalIgnoreCase);
+            using var doc = JsonDocument.Parse(json);
+            if (doc.RootElement.ValueKind != JsonValueKind.Object)
+            {
+                Clear();
+                return null;
+            }
+
+            // Alte Dateien speicherten Logins je Stage. Die werden verworfen,
+            // damit sich jede Person selbst anmelden muss.
+            if (!doc.RootElement.TryGetProperty("Email", out _) &&
+                !doc.RootElement.TryGetProperty("email", out _))
+            {
+                Clear();
+                return null;
+            }
+
+            return JsonSerializer.Deserialize<SavedAccount>(json);
         }
         catch
         {
-            return new Dictionary<string, SavedAccount>(StringComparer.OrdinalIgnoreCase);
+            Clear();
+            return null;
         }
     }
 
-    private void WriteAll(Dictionary<string, SavedAccount> accounts)
+    public void Save(SavedAccount account)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-        var json = JsonSerializer.Serialize(accounts);
+        var json = JsonSerializer.Serialize(account);
         var protectedBytes = ProtectedData.Protect(Encoding.UTF8.GetBytes(json), null, DataProtectionScope.CurrentUser);
         File.WriteAllBytes(_path, protectedBytes);
+    }
+
+    public void Clear()
+    {
+        try
+        {
+            if (File.Exists(_path))
+            {
+                File.Delete(_path);
+            }
+        }
+        catch
+        {
+            // Die Anmeldung bleibt lokal abgemeldet, auch wenn die Datei gesperrt ist.
+        }
     }
 }

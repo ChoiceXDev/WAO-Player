@@ -743,8 +743,8 @@ internal sealed class MainForm : Form
             return;
         }
 
-        var saved = _accounts.GetSavedAccount(_currentStation);
-        using var dialog = new LoginForm(_currentStation.DisplayName, saved?.Email, saved?.RememberMe ?? true);
+        var saved = _accounts.GetSavedAccount();
+        using var dialog = new LoginForm("We aRe oNe", saved?.Email, saved?.RememberMe ?? false);
         if (dialog.ShowDialog(this) != DialogResult.OK)
         {
             return;

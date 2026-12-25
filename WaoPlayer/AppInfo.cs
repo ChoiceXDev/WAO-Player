@@ -17,7 +17,7 @@ internal static class AppInfo
                 return plus >= 0 ? informational[..plus] : informational;
             }
 
-            return Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.2";
+            return Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.3";
         }
     }
 

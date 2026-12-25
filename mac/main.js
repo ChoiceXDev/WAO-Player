@@ -28,7 +28,7 @@ function storeCookies(stationId, response) {
 }
 
 async function request(stationId, url, options = {}) {
-  const headers = Object.assign({ "User-Agent": "WeAreOne-Player/1.0.2" }, options.headers || {});
+  const headers = Object.assign({ "User-Agent": "WeAreOne-Player/1.0.3" }, options.headers || {});
   const cookie = cookieHeader(stationId);
   if (cookie) headers.Cookie = cookie;
   const response = await fetch(url, Object.assign({}, options, { headers, redirect: "follow" }));
@@ -137,34 +137,40 @@ app.whenReady().then(() => {
   ipcMain.handle("asset", (_event, name) => path.join(__dirname, "assets", name).replace(/\\/g, "/"));
   ipcMain.handle("open", (_event, url) => shell.openExternal(url));
   ipcMain.handle("login", async (_event, payload) => {
-    const station = STATIONS[payload.stationId];
-    sessions[payload.stationId] = { cookies: {}, loggedIn: false, name: "" };
-    const loginHtml = await (await request(payload.stationId, "https://" + station.host + "/login")).text();
-    const token = csrf(loginHtml);
-    if (!token) throw new Error("Das Anmeldeformular konnte nicht gelesen werden.");
-    const body = new URLSearchParams({
-      username: payload.email,
-      password: payload.password,
-      option: "com_users",
-      task: "user.login",
-      return: Buffer.from("index.php").toString("base64"),
-      remember: "yes"
-    });
-    body.set(token, "1");
-    const result = await request(payload.stationId, "https://" + station.host + "/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body
-    });
-    let html = await result.text();
-    if (!loggedIn(html)) {
-      html = await (await request(payload.stationId, "https://" + station.host + "/")).text();
+    let displayName = payload.email;
+    let loggedInAnywhere = false;
+    for (const station of Object.values(STATIONS)) {
+      sessions[station.id] = { cookies: {}, loggedIn: false, name: "" };
+      const loginHtml = await (await request(station.id, "https://" + station.host + "/login")).text();
+      const token = csrf(loginHtml);
+      if (!token) continue;
+      const body = new URLSearchParams({
+        username: payload.email,
+        password: payload.password,
+        option: "com_users",
+        task: "user.login",
+        return: Buffer.from("index.php").toString("base64"),
+        remember: "yes"
+      });
+      body.set(token, "1");
+      const result = await request(station.id, "https://" + station.host + "/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body
+      });
+      let html = await result.text();
+      if (!loggedIn(html)) {
+        html = await (await request(station.id, "https://" + station.host + "/")).text();
+      }
+      if (!loggedIn(html)) continue;
+      sessions[station.id].loggedIn = true;
+      const nick = /class="[^"]*dj-profile-link[^"]*"[^>]*>([^<]+)</i.exec(html);
+      sessions[station.id].name = nick ? text(nick[1]) : payload.email;
+      displayName = sessions[station.id].name;
+      loggedInAnywhere = true;
     }
-    if (!loggedIn(html)) throw new Error("Anmeldung fehlgeschlagen. Bitte E-Mail und Passwort prüfen.");
-    sessions[payload.stationId].loggedIn = true;
-    const nick = /class="[^"]*dj-profile-link[^"]*"[^>]*>([^<]+)</i.exec(html);
-    sessions[payload.stationId].name = nick ? text(nick[1]) : payload.email;
-    return { name: sessions[payload.stationId].name };
+    if (!loggedInAnywhere) throw new Error("Anmeldung fehlgeschlagen. Bitte E-Mail und Passwort prüfen.");
+    return { name: displayName };
   });
   ipcMain.handle("wish", async (_event, payload) => {
     const station = STATIONS[payload.stationId];
@@ -213,7 +219,7 @@ app.whenReady().then(() => {
     const config = JSON.parse(fs.readFileSync(path.join(__dirname, "update-config.json"), "utf8"));
     if (!config.Owner || !config.Repo) return null;
     const response = await fetch("https://api.github.com/repos/" + config.Owner + "/" + config.Repo + "/releases/latest", {
-      headers: { "User-Agent": "WeAreOne-Player/1.0.2", Accept: "application/vnd.github+json" }
+      headers: { "User-Agent": "WeAreOne-Player/1.0.3", Accept: "application/vnd.github+json" }
     });
     if (!response.ok) return null;
     const release = await response.json();
