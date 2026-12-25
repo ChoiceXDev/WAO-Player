@@ -7,7 +7,7 @@ static class Program
     {
         ApplicationConfiguration.Initialize();
         // Der Installer erkennt über diesen Mutex, dass der Player noch läuft.
-        using var mutex = new Mutex(true, "WAO-Player-SingleInstance");
+        using var mutex = new Mutex(true, "WeAreOne-Player-SingleInstance");
         Application.Run(new MainForm());
         GC.KeepAlive(mutex);
     }

@@ -9,14 +9,14 @@
     <ApplicationIcon>Assets\wao-player.ico</ApplicationIcon>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <RootNamespace>WaoPlayer</RootNamespace>
-    <AssemblyName>WAO-Player</AssemblyName>
+    <AssemblyName>WeAreOnePlayer</AssemblyName>
     <DebugType>embedded</DebugType>
-    <Product>WAO Player</Product>
+    <Product>We aRe oNe - Player</Product>
     <Description>We aRe oNe Radio Player</Description>
-    <Version>1.0.0</Version>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
-    <InformationalVersion>1.0.0</InformationalVersion>
+    <Version>1.0.1</Version>
+    <AssemblyVersion>1.0.1.0</AssemblyVersion>
+    <FileVersion>1.0.1.0</FileVersion>
+    <InformationalVersion>1.0.1</InformationalVersion>
     <Copyright>© 2026 ChoiceX</Copyright>
   </PropertyGroup>
 

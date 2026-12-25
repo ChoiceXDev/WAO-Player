@@ -1,4 +1,4 @@
-; WAO Player Installer
+; We aRe oNe - Player Installer
 ; Wird von build-release.ps1 mit /DAppVersion=<Version> und /DSourceDir=<Publish-Ordner> aufgerufen.
 
 #ifndef AppVersion
@@ -8,8 +8,8 @@
   #define SourceDir "..\dist\app"
 #endif
 
-#define AppName "WAO Player"
-#define AppExe "WAO-Player.exe"
+#define AppName "We aRe oNe - Player"
+#define AppExe "WeAreOnePlayer.exe"
 
 [Setup]
 AppId={{7C1E4B52-3D8A-4F6E-9B21-5A0C8E7D4F13}
@@ -23,7 +23,7 @@ DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\dist
-OutputBaseFilename=WAO-Player-Setup-{#AppVersion}
+OutputBaseFilename=We-aRe-oNe-Player-Setup-{#AppVersion}
 SetupIconFile=..\WaoPlayer\Assets\wao-player.ico
 UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={#AppName}
@@ -34,7 +34,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 CloseApplications=yes
 RestartApplications=no
-AppMutex=WAO-Player-SingleInstance
+AppMutex=WeAreOne-Player-SingleInstance
 VersionInfoVersion={#AppVersion}
 VersionInfoProductName={#AppName}
 

@@ -604,7 +604,7 @@ internal sealed class WaoAccountService : IDisposable
             {
                 Timeout = TimeSpan.FromSeconds(20)
             };
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("WAO-Player/1.4.2");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("WeAreOne-Player/" + AppInfo.Version);
             return client;
         }
     }

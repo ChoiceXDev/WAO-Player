@@ -13,7 +13,7 @@ internal sealed class UpdateInfo
 
 internal sealed class UpdateService : IDisposable
 {
-    private const string SetupPrefix = "WAO-Player-Setup";
+    private static readonly string[] SetupPrefixes = ["We-aRe-oNe-Player-Setup", "WAO-Player-Setup"];
 
     private readonly HttpClient _httpClient;
     private readonly UpdateConfig _config;
@@ -24,7 +24,7 @@ internal sealed class UpdateService : IDisposable
         {
             Timeout = TimeSpan.FromMinutes(5)
         };
-        _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("WAO-Player/" + AppInfo.Version);
+        _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("WeAreOne-Player/" + AppInfo.Version);
         _config = UpdateConfig.Load();
     }
 
@@ -107,7 +107,7 @@ internal sealed class UpdateService : IDisposable
         foreach (var asset in assets.EnumerateArray())
         {
             var name = asset.TryGetProperty("name", out var nameEl) ? nameEl.GetString() ?? "" : "";
-            if (name.StartsWith(SetupPrefix, StringComparison.OrdinalIgnoreCase) &&
+            if (SetupPrefixes.Any(prefix => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) &&
                 name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) &&
                 asset.TryGetProperty("browser_download_url", out var urlEl) &&
                 urlEl.GetString() is { Length: > 0 } url)

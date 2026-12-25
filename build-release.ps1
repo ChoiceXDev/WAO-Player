@@ -1,9 +1,9 @@
 ﻿<#
 .SYNOPSIS
-  Baut den WAO Player, erzeugt den Installer und veröffentlicht optional ein GitHub-Release.
+  Baut den We aRe oNe - Player, erzeugt den Installer und veröffentlicht optional ein GitHub-Release.
 
 .EXAMPLE
-  .\build-release.ps1              # nur bauen -> dist\WAO-Player-Setup-<Version>.exe
+  .\build-release.ps1              # nur bauen -> dist\We-aRe-oNe-Player-Setup-<Version>.exe
   .\build-release.ps1 -Publish     # zusätzlich Tag setzen, pushen und Release mit Setup anlegen
 #>
 param(
@@ -20,7 +20,7 @@ $appDir = Join-Path $dist 'app'
 [xml]$csproj = Get-Content $project
 $version = ($csproj.Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1).Trim()
 if (-not $version) { throw 'Keine Version in WaoPlayer.csproj gefunden.' }
-Write-Host "WAO Player $version" -ForegroundColor Cyan
+Write-Host "We aRe oNe - Player $version" -ForegroundColor Cyan
 
 # Inno Setup finden
 $isccCandidates = @(
@@ -42,14 +42,14 @@ if ($LASTEXITCODE -ne 0) { throw 'dotnet publish fehlgeschlagen.' }
 
 # Nur das Nötige in den Installer übernehmen
 Get-ChildItem $appDir -Include *.pdb, *.xml -Recurse | Remove-Item -Force
-if (-not (Test-Path (Join-Path $appDir 'WAO-Player.exe'))) { throw 'WAO-Player.exe fehlt im Publish-Ordner.' }
+if (-not (Test-Path (Join-Path $appDir 'WeAreOnePlayer.exe'))) { throw 'WeAreOnePlayer.exe fehlt im Publish-Ordner.' }
 if (-not (Test-Path (Join-Path $appDir 'Assets'))) { throw 'Assets-Ordner fehlt im Publish-Ordner.' }
 
 # Installer bauen
 & $iscc /Q "/DAppVersion=$version" "/DSourceDir=$appDir" (Join-Path $root 'installer\WaoPlayer.iss')
 if ($LASTEXITCODE -ne 0) { throw 'Inno Setup fehlgeschlagen.' }
 
-$setup = Join-Path $dist "WAO-Player-Setup-$version.exe"
+$setup = Join-Path $dist "We-aRe-oNe-Player-Setup-$version.exe"
 if (-not (Test-Path $setup)) { throw "Installer wurde nicht erzeugt: $setup" }
 $sizeMb = [Math]::Round((Get-Item $setup).Length / 1MB, 1)
 Write-Host "Installer: $setup ($sizeMb MB)" -ForegroundColor Green
@@ -58,7 +58,7 @@ if (-not $Publish) { return }
 
 # Release-Text aus dem Changelog der aktuellen Version
 $changelog = Get-Content (Join-Path $root 'WaoPlayer\Changelog.cs') -Raw
-$notes = "WAO Player $version"
+$notes = "We aRe oNe - Player $version"
 $pattern = 'new\("' + [regex]::Escape($version) + '",\s*\[(?<items>[\s\S]*?)\]\)'
 $match = [regex]::Match($changelog, $pattern)
 if ($match.Success) {
@@ -76,7 +76,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Nicht bei GitHub angemeldet. Bitte zuerst: gh 
 $tag = "v$version"
 git -C $root rev-parse -q --verify "refs/tags/$tag" | Out-Null
 if ($LASTEXITCODE -ne 0) {
-    git -C $root tag -a $tag -m "WAO Player $version"
+    git -C $root tag -a $tag -m "We aRe oNe - Player $version"
     if ($LASTEXITCODE -ne 0) { throw 'git tag fehlgeschlagen.' }
 }
 git -C $root push origin HEAD --tags
@@ -86,7 +86,7 @@ gh release view $tag | Out-Null
 if ($LASTEXITCODE -eq 0) {
     gh release upload $tag $setup --clobber
 } else {
-    gh release create $tag $setup --title "WAO Player $version" --notes-file $notesFile
+    gh release create $tag $setup --title "We aRe oNe - Player $version" --notes-file $notesFile
 }
 if ($LASTEXITCODE -ne 0) { throw 'GitHub-Release fehlgeschlagen.' }
 Write-Host "Release $tag veröffentlicht." -ForegroundColor Green

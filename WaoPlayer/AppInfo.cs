@@ -17,11 +17,11 @@ internal static class AppInfo
                 return plus >= 0 ? informational[..plus] : informational;
             }
 
-            return Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.0";
+            return Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.1";
         }
     }
 
-    public static string ProductName => "WAO Player";
+    public static string ProductName => "We aRe oNe - Player";
     public static string Credits => "ChoiceX";
     public static string Copyright => "© 2026 ChoiceX";
     public static string FooterText => $"{ProductName} {Version}  ·  {Credits}  ·  {Copyright}";

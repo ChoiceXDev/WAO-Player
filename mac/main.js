@@ -28,7 +28,7 @@ function storeCookies(stationId, response) {
 }
 
 async function request(stationId, url, options = {}) {
-  const headers = Object.assign({ "User-Agent": "WAO-Player/1.0.0" }, options.headers || {});
+  const headers = Object.assign({ "User-Agent": "WeAreOne-Player/1.0.1" }, options.headers || {});
   const cookie = cookieHeader(stationId);
   if (cookie) headers.Cookie = cookie;
   const response = await fetch(url, Object.assign({}, options, { headers, redirect: "follow" }));
@@ -120,7 +120,7 @@ function createWindow() {
     minWidth: 980,
     minHeight: 820,
     backgroundColor: "#0c0c10",
-    title: "WAO Player",
+    title: "We aRe oNe - Player",
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
@@ -213,7 +213,7 @@ app.whenReady().then(() => {
     const config = JSON.parse(fs.readFileSync(path.join(__dirname, "update-config.json"), "utf8"));
     if (!config.Owner || !config.Repo) return null;
     const response = await fetch("https://api.github.com/repos/" + config.Owner + "/" + config.Repo + "/releases/latest", {
-      headers: { "User-Agent": "WAO-Player/1.0.0", Accept: "application/vnd.github+json" }
+      headers: { "User-Agent": "WeAreOne-Player/1.0.1", Accept: "application/vnd.github+json" }
     });
     if (!response.ok) return null;
     const release = await response.json();

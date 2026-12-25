@@ -1,7 +1,7 @@
 {
   "name": "wao-player",
-  "productName": "WAO Player",
-  "version": "1.0.0",
+  "productName": "We aRe oNe - Player",
+  "version": "1.0.1",
   "description": "Webradio-Player für TechnoBase.FM, HouseTime.FM, HardBase.FM und TranceBase.FM",
   "main": "main.js",
   "author": "ChoiceX",
@@ -12,7 +12,7 @@
   },
   "build": {
     "appId": "fm.choicex.waoplayer",
-    "productName": "WAO Player",
+    "productName": "We aRe oNe - Player",
     "directories": {
       "output": "dist"
     },
@@ -32,7 +32,7 @@
           "arch": ["x64", "arm64"]
         }
       ],
-      "artifactName": "WAO-Player-${version}-mac-${arch}.${ext}",
+      "artifactName": "We-aRe-oNe-Player-${version}-mac-${arch}.${ext}",
       "identity": null,
       "hardenedRuntime": false,
       "gatekeeperAssess": false

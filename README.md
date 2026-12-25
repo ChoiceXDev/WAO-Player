@@ -1,10 +1,10 @@
-# WAO Player
+# We aRe oNe - Player
 
 Webradio-Player für TechnoBase.FM, HouseTime.FM, HardBase.FM und TranceBase.FM mit Senderwahl, Titelanzeige, Sendeplan, WAO-Login und Grüßen & Wünschen.
 
 ## Installation
 
-1. Auf der Seite [Releases](https://github.com/ChoiceXDev/WAO-Player/releases/latest) die Datei `WAO-Player-Setup-<Version>.exe` herunterladen.
+1. Auf der Seite [Releases](https://github.com/ChoiceXDev/WAO-Player/releases/latest) die Datei `We-aRe-oNe-Player-Setup-<Version>.exe` herunterladen.
 2. Setup starten und den Anweisungen folgen. .NET ist bereits enthalten, es muss nichts zusätzlich installiert werden.
 3. Falls Windows „Der Computer wurde durch Windows geschützt“ meldet: auf **Weitere Informationen** und dann **Trotzdem ausführen** klicken.
 
@@ -19,7 +19,7 @@ Beim Start prüft der Player, ob auf GitHub eine neuere Version liegt. Ist das d
 Voraussetzungen: .NET 8 SDK, Inno Setup 6, GitHub CLI (`gh`).
 
 ```powershell
-# Player bauen und Installer erzeugen -> dist\WAO-Player-Setup-<Version>.exe
+# Player bauen und Installer erzeugen -> dist\We-aRe-oNe-Player-Setup-<Version>.exe
 .\build-release.ps1
 
 # Zusätzlich Tag setzen und Release auf GitHub veröffentlichen

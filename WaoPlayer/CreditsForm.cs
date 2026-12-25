@@ -53,7 +53,7 @@ internal sealed class CreditsForm : Form
             try
             {
                 Clipboard.SetText("choicex");
-                MessageBox.Show(this, "Discord-Name choicex wurde kopiert.", "WAO Player", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, "Discord-Name choicex wurde kopiert.", AppInfo.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch
             {
