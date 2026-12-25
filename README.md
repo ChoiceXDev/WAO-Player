@@ -4,11 +4,21 @@ Webradio-Player für TechnoBase.FM, HouseTime.FM, HardBase.FM und TranceBase.FM 
 
 ## Installation
 
+### Windows
+
 1. Auf der Seite [Releases](https://github.com/ChoiceXDev/WAO-Player/releases/latest) die Datei `ChoiceX-We-aRe-oNe-Player-Setup-<Version>.exe` herunterladen.
 2. Setup starten und den Anweisungen folgen. .NET ist bereits enthalten, es muss nichts zusätzlich installiert werden.
 3. Falls Windows „Der Computer wurde durch Windows geschützt“ meldet: auf **Weitere Informationen** und dann **Trotzdem ausführen** klicken.
 
 Der Player installiert sich für den angemeldeten Benutzer und braucht keine Administratorrechte.
+
+### macOS
+
+1. Auf der Seite [Releases](https://github.com/ChoiceXDev/WAO-Player/releases/latest) die passende DMG laden:
+   - Apple Silicon: `ChoiceX-We-aRe-oNe-Player-<Version>-mac-arm64.dmg`
+   - Intel: `ChoiceX-We-aRe-oNe-Player-<Version>-mac-x64.dmg`
+2. DMG öffnen und die App in den Programme-Ordner ziehen.
+3. Die App ist ohne Apple-Zertifikat unsigniert. Beim ersten Start Rechtsklick auf die App und **Öffnen** wählen. Falls macOS weiter blockiert: **Systemeinstellungen → Datenschutz & Sicherheit → Dennoch öffnen**.
 
 ## Updates
 
@@ -30,4 +40,4 @@ Die Versionsnummer steht in `WaoPlayer\WaoPlayer.csproj`. Neue Einträge kommen 
 
 ## macOS
 
-Die Mac-Version liegt als Electron-App unter `mac\`. Die DMG-Dateien werden auf einem macOS-Runner gebaut. Ohne Apple-Zertifikat ist die App unsigniert: DMG öffnen, die App in den Programme-Ordner ziehen, beim ersten Start Rechtsklick und **Öffnen** wählen.
+Die Mac-Version liegt als Electron-App unter `mac\`. Die DMG-Dateien werden auf einem macOS-Runner gebaut und an das GitHub-Release gehängt. Ohne Apple Developer ID und Notarisierung bleibt die App unsigniert; macOS zeigt dann beim ersten Start einen Gatekeeper-Hinweis. Ein anderer Installer umgeht das nicht.

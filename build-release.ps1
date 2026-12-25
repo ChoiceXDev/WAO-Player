@@ -89,4 +89,6 @@ if ($LASTEXITCODE -eq 0) {
     gh release create $tag $setup --title "ChoiceX - We aRe oNe - Player $version" --notes-file $notesFile
 }
 if ($LASTEXITCODE -ne 0) { throw 'GitHub-Release fehlgeschlagen.' }
-Write-Host "Release $tag veröffentlicht." -ForegroundColor Green
+
+# Die Mac-DMGs entstehen im Workflow mac-dmg nach dem Release und werden dort angehängt.
+Write-Host "Release $tag veröffentlicht. Die macOS-DMGs werden vom Workflow mac-dmg nachgezogen." -ForegroundColor Green

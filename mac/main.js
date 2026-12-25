@@ -225,7 +225,10 @@ app.whenReady().then(() => {
     const release = await response.json();
     const latest = String(release.tag_name || "").replace(/^v/i, "");
     if (!latest || latest === app.getVersion()) return null;
-    const asset = (release.assets || []).find((item) => /\.dmg$/i.test(item.name));
+    const arch = process.arch === "arm64" ? "arm64" : "x64";
+    const assets = release.assets || [];
+    const asset = assets.find((item) => item.name.includes("mac-" + arch) && /\.dmg$/i.test(item.name))
+      || assets.find((item) => /\.dmg$/i.test(item.name));
     return asset ? { version: latest, url: asset.browser_download_url } : { version: latest, url: release.html_url };
   });
   createWindow();
