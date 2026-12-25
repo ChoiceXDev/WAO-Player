@@ -4,6 +4,13 @@ internal static class Changelog
 {
     public static IReadOnlyList<ChangelogEntry> Entries { get; } =
     [
+        new("1.0.4",
+        [
+            "Beim aktuellen DJ steht, bis wann die Show live ist.",
+            "Schneefall und Begrüßung sitzen mittig, der Mute-Button ist klarer.",
+            "Lautsprecher und Schneefall bleiben nach dem Neustart erhalten.",
+            "Die Mac-Version zeigt bei Nächste Show wieder das DJ-Bild."
+        ]),
         new("1.0.3",
         [
             "Die WAO-Anmeldung gilt für alle vier Stages.",
