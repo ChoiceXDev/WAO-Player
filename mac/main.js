@@ -57,24 +57,131 @@ function absolute(station, url) {
   return "https://" + station.host + (url.charAt(0) === "/" ? url : "/" + url);
 }
 
+function parseUtc(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return NaN;
+  if (/[zZ]$|[+-]\d{2}:\d{2}$/.test(raw)) return Date.parse(raw);
+  return Date.parse(raw.replace(" ", "T") + "Z");
+}
+
+function decodeHtml(value) {
+  return String(value || "")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, "\"")
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
+}
+
+function htmlAttr(tag, name) {
+  const match = new RegExp(name + "\\s*=\\s*\"([^\"]*)\"", "i").exec(tag || "");
+  return match ? decodeHtml(match[1]) : "";
+}
+
+function normalizeName(value) {
+  return decodeHtml(value).trim().replace(/\s+/g, "");
+}
+
+function namesMatch(left, right) {
+  const a = normalizeName(left);
+  const b = normalizeName(right);
+  return a.length > 0 && a.toLowerCase() === b.toLowerCase();
+}
+
+function imagePath(value) {
+  if (!value) return "";
+  if (typeof value === "object") return value.cropped || value.path || "";
+  const raw = String(value);
+  if (raw.charAt(0) === "{") {
+    try {
+      const parsed = JSON.parse(raw);
+      return parsed.cropped || parsed.path || "";
+    } catch (err) {
+      return "";
+    }
+  }
+  return raw;
+}
+
+function parseScheduleHtml(station, html) {
+  const result = {};
+  const blocks = String(html || "").split(/itemprop="itemListElement"/i).slice(1);
+  for (const block of blocks) {
+    const imageMatch = /src="(\/content\/cache\/sendeplan\/(\d+)\/[^"]+)"/i.exec(block);
+    if (!imageMatch) continue;
+    const profileMatch = /href="(\/user\/beschreibung\?user=\d+)"/i.exec(block);
+    result[imageMatch[2]] = {
+      graphicUrl: absolute(station, imageMatch[1]),
+      profileUrl: profileMatch ? absolute(station, profileMatch[1]) : ""
+    };
+  }
+  return result;
+}
+
+function extractProfileImage(station, html, djName) {
+  if (!html) return "";
+  const article = /<article\b[^>]*class="[^"]*userattribute-page[^"]*"[^>]*>[\s\S]*?<\/article>/i.exec(html);
+  const searchHtml = article ? article[0] : html;
+  const tags = searchHtml.match(/<img\b[^>]*>/gi) || [];
+  let portrait = "";
+  let fallback = "";
+  for (const tag of tags) {
+    const src = htmlAttr(tag, "src");
+    const alt = htmlAttr(tag, "alt");
+    if (!src) continue;
+    const decodedSrc = decodeHtml(src);
+    const width = htmlAttr(tag, "width");
+    const isPortrait = width === "290";
+    const isLiveWidget = width === "100";
+    const looksLikeProfile =
+      /userattribute|com_image|benutzer/i.test(decodedSrc) || isPortrait;
+    if (!looksLikeProfile || isLiveWidget) continue;
+    const url = absolute(station, decodedSrc);
+    if (namesMatch(alt, djName)) return url;
+    if (isPortrait && !portrait) portrait = url;
+    if (!fallback) fallback = url;
+  }
+  return portrait || fallback;
+}
+
+const profileImageCache = {};
+
+async function resolveProfileImage(stationId, station, profileUrl, djName) {
+  if (!profileUrl) return "";
+  if (Object.prototype.hasOwnProperty.call(profileImageCache, profileUrl)) {
+    return profileImageCache[profileUrl];
+  }
+  try {
+    const html = await (await request(stationId, profileUrl, { headers: { Accept: "text/html" } })).text();
+    const image = extractProfileImage(station, html, djName);
+    profileImageCache[profileUrl] = image;
+    return image;
+  } catch (err) {
+    profileImageCache[profileUrl] = "";
+    return "";
+  }
+}
+
 async function snapshot(stationId) {
   const station = STATIONS[stationId];
   const base = "https://" + station.host;
-  const [play, schedule, tracks] = await Promise.all([
+  const [play, schedule, tracks, scheduleHtml] = await Promise.all([
     request(stationId, base + "/index.php?option=com_broadcast&task=current.playhistory&format=json&station=" + encodeURIComponent(station.id), { headers: { Accept: "application/json" } }).then((res) => res.json()),
     request(stationId, base + "/sendeplan?format=json", { headers: { Accept: "application/json" } }).then((res) => res.json()),
-    request(stationId, base + "/trackliste?format=json", { headers: { Accept: "application/json" } }).then((res) => res.json())
+    request(stationId, base + "/trackliste?format=json", { headers: { Accept: "application/json" } }).then((res) => res.json()),
+    request(stationId, base + "/sendeplan", { headers: { Accept: "text/html" } }).then((res) => res.text())
   ]);
 
   const playData = play.data || {};
   const live = playData.liveBroadcast || {};
-  const items = (((schedule.data || {}).items) || []);
+  const htmlShows = parseScheduleHtml(station, scheduleHtml);
+  const items = (((schedule.data || {}).items) || []).slice().sort((a, b) => parseUtc(a.startDate) - parseUtc(b.startDate));
   const now = Date.now();
   let current = null;
   let next = null;
   for (const item of items) {
-    const start = Date.parse(item.startDate);
-    const end = Date.parse(item.endDate);
+    const start = parseUtc(item.startDate);
+    const end = parseUtc(item.endDate);
     if (!Number.isFinite(start) || !Number.isFinite(end)) continue;
     if (now >= start && now < end) current = item;
     if (!next && start > now) next = item;
@@ -91,25 +198,45 @@ async function snapshot(stationId) {
   const djName = text(live.nickName || (current && current.dj && current.dj.title) || "");
   const showName = text(live.showName || (current && current.title) || "");
   const genre = text(current && current.category && current.category.title);
-  const djImage = absolute(station, live.imageSrc || "");
+  const currentHtml = current ? htmlShows[String(current.id)] : null;
+  let djImage = absolute(station, live.imageSrc || "");
+  if (!djImage && current) {
+    djImage = absolute(station, imagePath(current.dj && current.dj.image)) || (currentHtml && currentHtml.graphicUrl) || "";
+  }
+
+  const isLive = !!(live.onAir && djName) || !!(current && djName);
+  const liveUntil = isLive && current ? new Date(parseUtc(current.endDate)).toISOString() : "";
+
+  let nextPayload = null;
+  if (next) {
+    const nextDj = text(next.dj && next.dj.title);
+    const nextHtml = htmlShows[String(next.id)] || {};
+    let nextImage = absolute(station, imagePath(next.dj && next.dj.image));
+    if (!nextImage) {
+      nextImage = await resolveProfileImage(stationId, station, nextHtml.profileUrl, nextDj);
+    }
+    nextPayload = {
+      djName: nextDj,
+      showName: text(next.title),
+      start: new Date(parseUtc(next.startDate)).toISOString(),
+      end: new Date(parseUtc(next.endDate)).toISOString(),
+      djImage: nextImage
+    };
+  }
 
   return {
-    status: live.onAir && djName ? "Live on Air" : "Playlist",
+    status: isLive ? "Live on Air" : "Playlist",
     djName,
     showName,
     genre,
     djImage,
+    liveUntil,
     artist: text(playData.artist),
     title: text(playData.title),
     remix: text(playData.remix),
     cover,
     recent,
-    next: next ? {
-      djName: text(next.dj && next.dj.title),
-      showName: text(next.title),
-      start: next.startDate,
-      end: next.endDate
-    } : null
+    next: nextPayload
   };
 }
 

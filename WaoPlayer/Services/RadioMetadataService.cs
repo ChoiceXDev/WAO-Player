@@ -90,6 +90,9 @@ internal sealed class RadioMetadataService : IDisposable
             Genre = genre,
             DjImageUrl = djImage,
             DjProfileUrl = string.IsNullOrWhiteSpace(djProfile) ? null : djProfile,
+            LiveUntilLocal = isLive && !string.IsNullOrWhiteSpace(djName) && currentShow is not null
+                ? currentShow.EndUtc.ToLocalTime()
+                : null,
             CurrentTrack = currentTrack,
             NextShow = nextShow is null
                 ? null

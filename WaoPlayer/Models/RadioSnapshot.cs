@@ -60,6 +60,7 @@ internal sealed class RadioSnapshot
     public string Genre { get; init; } = "";
     public string? DjImageUrl { get; init; }
     public string? DjProfileUrl { get; init; }
+    public DateTime? LiveUntilLocal { get; init; }
     public TrackInfo CurrentTrack { get; init; } = new();
     public ShowInfo? NextShow { get; init; }
     public IReadOnlyList<TrackInfo> RecentTracks { get; init; } = [];

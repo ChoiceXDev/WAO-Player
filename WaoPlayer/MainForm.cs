@@ -21,6 +21,7 @@ internal sealed class MainForm : Form
     private readonly PictureBox _headerLogo = new();
     private readonly PictureBox _stationLogo = new();
     private readonly Label _greetingLabel = new();
+    private readonly Label _liveUntilLabel = new();
     private readonly Button _twitchButton = new();
     private readonly CheckBox _selectSnowBox = new();
     private readonly CheckBox _playerSnowBox = new();
@@ -109,7 +110,12 @@ internal sealed class MainForm : Form
             await StartFavoriteIfSetAsync();
             await CheckForUpdatesAsync();
         };
-        FormClosed += (_, _) => Cleanup();
+        FormClosed += (_, _) =>
+        {
+            _settings.SnowfallEnabled = _playerSnowBox.Checked;
+            _settings.Save();
+            Cleanup();
+        };
         Resize += (_, _) => LayoutViews();
         LayoutViews();
     }
@@ -182,11 +188,19 @@ internal sealed class MainForm : Form
         _stationLogo.Size = new Size(260, 58);
         _stationLogo.BackColor = Color.Transparent;
 
-        _greetingLabel.AutoSize = false;
+        _greetingLabel.AutoSize = true;
         _greetingLabel.Font = Theme.BodyFont;
         _greetingLabel.ForeColor = Theme.TextPrimary;
         _greetingLabel.BackColor = Color.Transparent;
+        _greetingLabel.TextAlign = ContentAlignment.MiddleLeft;
         _greetingLabel.Visible = false;
+
+        _liveUntilLabel.AutoSize = false;
+        _liveUntilLabel.Font = Theme.SmallFont;
+        _liveUntilLabel.ForeColor = Theme.TextMuted;
+        _liveUntilLabel.BackColor = Theme.Surface;
+        _liveUntilLabel.TextAlign = ContentAlignment.MiddleRight;
+        _liveUntilLabel.Visible = false;
 
         StyleGhostButton(_twitchButton, "Twitch LIVE");
         _twitchButton.Visible = false;
@@ -233,6 +247,7 @@ internal sealed class MainForm : Form
         _djCard.Controls.Add(_djNameLabel);
         _djCard.Controls.Add(_showNameLabel);
         _djCard.Controls.Add(_genreLabel);
+        _djCard.Controls.Add(_liveUntilLabel);
         _djCard.Controls.Add(_twitchButton);
 
         _trackCard.BackColor = Theme.Surface;
@@ -321,6 +336,8 @@ internal sealed class MainForm : Form
             if (_devicePicker.SelectedItem is DevicePicker.DeviceChoice item)
             {
                 _audio.SetOutputDevice(item.Id);
+                _settings.OutputDeviceId = item.Id;
+                _settings.Save();
             }
         };
 
@@ -396,26 +413,48 @@ internal sealed class MainForm : Form
 
         var width = _playerView.ClientSize.Width;
         _stationLogo.Location = new Point(28, 18);
-        _greetingLabel.Location = new Point(28, 76);
-        _greetingLabel.Size = new Size(Math.Max(180, width - 490), 24);
-        _playerSnowBox.Location = new Point(Math.Max(300, width - 620), 34);
-        _switchButton.Size = new Size(110, 36);
-        _switchButton.Location = new Point(width - 138, 28);
-        _loginButton.Size = new Size(120, 36);
-        _loginButton.Location = new Point(width - 268, 28);
-        _wishButton.Size = new Size(168, 36);
-        _wishButton.Location = new Point(width - 446, 28);
 
-        _djCard.Location = new Point(28, 108);
+        const int buttonHeight = 36;
+        const int headerTop = 22;
+        var greetingVisible = _greetingLabel.Visible && !string.IsNullOrWhiteSpace(_greetingLabel.Text);
+        var snowHeight = Math.Max(_playerSnowBox.PreferredSize.Height, Math.Max(_playerSnowBox.Height, 20));
+        var greetingHeight = greetingVisible ? Math.Max(_greetingLabel.PreferredSize.Height, 18) : 0;
+        var stackHeight = greetingVisible ? snowHeight + 2 + greetingHeight : Math.Max(snowHeight, buttonHeight);
+        var stackTop = headerTop;
+        var buttonTop = stackTop + Math.Max(0, (stackHeight - buttonHeight) / 2);
+
+        _switchButton.Size = new Size(110, buttonHeight);
+        _switchButton.Location = new Point(width - 138, buttonTop);
+        _loginButton.Size = new Size(120, buttonHeight);
+        _loginButton.Location = new Point(width - 268, buttonTop);
+        _wishButton.Size = new Size(168, buttonHeight);
+        _wishButton.Location = new Point(width - 446, buttonTop);
+
+        var greetingWidth = greetingVisible ? _greetingLabel.PreferredSize.Width : 0;
+        var stackWidth = Math.Max(_playerSnowBox.Width, greetingWidth);
+        var areaLeft = _stationLogo.Right + 12;
+        var areaRight = _wishButton.Left - 12;
+        var stackLeft = areaLeft + Math.Max(0, (areaRight - areaLeft - stackWidth) / 2);
+        var snowLeft = stackLeft + Math.Max(0, (stackWidth - _playerSnowBox.Width) / 2);
+        _playerSnowBox.Location = new Point(snowLeft, stackTop);
+        if (greetingVisible)
+        {
+            var greetingLeft = stackLeft + Math.Max(0, (stackWidth - greetingWidth) / 2);
+            _greetingLabel.Location = new Point(greetingLeft, _playerSnowBox.Top + snowHeight + 2);
+        }
+
+        var headerBottom = Math.Max(buttonTop + buttonHeight, stackTop + stackHeight);
+        headerBottom = Math.Max(headerBottom, _stationLogo.Bottom);
+        _djCard.Location = new Point(28, headerBottom + 12);
         _djCard.Size = new Size(width - 56, 140);
         LayoutDjCard();
 
-        _trackCard.Location = new Point(28, 264);
+        _trackCard.Location = new Point(28, _djCard.Bottom + 16);
         _trackCard.Size = new Size((width - 68) / 2, 156);
-        _nextCard.Location = new Point(_trackCard.Right + 12, 264);
+        _nextCard.Location = new Point(_trackCard.Right + 12, _trackCard.Top);
         _nextCard.Size = new Size(width - 28 - _nextCard.Left, 156);
 
-        _historyCard.Location = new Point(28, 432);
+        _historyCard.Location = new Point(28, _trackCard.Bottom + 12);
         _historyCard.Size = new Size(width - 56, 176);
 
         _controlBar.Location = new Point(28, _historyCard.Bottom + 12);
@@ -440,14 +479,17 @@ internal sealed class MainForm : Form
     {
         _djImage.Location = new Point(18, 16);
         var textLeft = _djImage.Visible ? 144 : 22;
+        var liveUntilSpace = _liveUntilLabel.Visible ? 150 : 20;
         var twitchSpace = _twitchButton.Visible ? 140 : 20;
-        var textWidth = _djCard.Width - textLeft - twitchSpace;
+        var textWidth = _djCard.Width - textLeft - Math.Max(liveUntilSpace, twitchSpace);
         _djNameLabel.Location = new Point(textLeft, 24);
         _djNameLabel.Size = new Size(textWidth, 30);
         _showNameLabel.Location = new Point(textLeft, 58);
-        _showNameLabel.Size = new Size(textWidth, 26);
+        _showNameLabel.Size = new Size(_djCard.Width - textLeft - twitchSpace, 26);
         _genreLabel.Location = new Point(textLeft, 88);
-        _genreLabel.Size = new Size(textWidth, 24);
+        _genreLabel.Size = new Size(_djCard.Width - textLeft - twitchSpace, 24);
+        _liveUntilLabel.Size = new Size(140, 22);
+        _liveUntilLabel.Location = new Point(_djCard.Width - 158, 16);
         _twitchButton.Size = new Size(120, 34);
         _twitchButton.Location = new Point(_djCard.Width - 140, 52);
     }
@@ -648,6 +690,11 @@ internal sealed class MainForm : Form
             _djNameLabel.Cursor = string.IsNullOrWhiteSpace(snapshot.DjProfileUrl) ? Cursors.Default : Cursors.Hand;
             _showNameLabel.Text = snapshot.ShowName;
             _genreLabel.Text = snapshot.Genre;
+            _liveUntilLabel.Visible = snapshot.LiveUntilLocal is not null;
+            _liveUntilLabel.Text = snapshot.LiveUntilLocal is DateTime liveUntil
+                ? $"Live bis {liveUntil:HH:mm}"
+                : "";
+            _liveUntilLabel.ForeColor = accent;
             var djBitmap = await _metadata.LoadImageAsync(snapshot.DjImageUrl, token);
             if (!token.IsCancellationRequested)
             {
@@ -667,6 +714,8 @@ internal sealed class MainForm : Form
             _djNameLabel.Cursor = Cursors.Default;
             _showNameLabel.Text = "Aktuell ist kein DJ live";
             _genreLabel.Text = _currentStation?.StyleHint ?? "";
+            _liveUntilLabel.Visible = false;
+            _liveUntilLabel.Text = "";
             ReplaceImage(_djImage, null);
         }
 
@@ -844,6 +893,8 @@ internal sealed class MainForm : Form
         {
             _greetingLabel.ForeColor = _currentStation.Accent;
         }
+
+        LayoutViews();
     }
 
     private static string BuildGreeting(string nickname)
@@ -1059,6 +1110,12 @@ internal sealed class MainForm : Form
             {
                 selectedId = device.Id;
             }
+        }
+
+        if (!string.IsNullOrWhiteSpace(_settings.OutputDeviceId) &&
+            items.Any(item => string.Equals(item.Id, _settings.OutputDeviceId, StringComparison.Ordinal)))
+        {
+            selectedId = _settings.OutputDeviceId;
         }
 
         _devicePicker.SetItems(items, selectedId);

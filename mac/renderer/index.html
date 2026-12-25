@@ -11,6 +11,7 @@
       <div>
         <h1>ChoiceX - We aRe oNe - Player</h1>
         <p>Sender wählen und den Stream starten</p>
+        <label class="snow-toggle"><input id="select-snow" type="checkbox" /> Schneefall</label>
       </div>
       <img id="header-logo" alt="WAO" />
     </header>
@@ -20,9 +21,12 @@
   <section id="player" class="hidden">
     <header>
       <img id="station-logo" alt="" />
-      <div>
-        <div id="greeting"></div>
+      <div class="header-meta">
         <div id="status-line">Playlist</div>
+      </div>
+      <div class="snow-stack">
+        <label class="snow-toggle"><input id="player-snow" type="checkbox" /> Schneefall</label>
+        <div id="greeting"></div>
       </div>
       <div class="header-actions">
         <button id="wish-btn">Grüße & Wünsche</button>
@@ -33,12 +37,13 @@
 
     <article class="card dj">
       <img id="dj-image" alt="" />
-      <div>
+      <div class="dj-copy">
         <div class="caption">DJ</div>
         <div id="dj-name">-</div>
         <div id="show-name">-</div>
         <div id="genre">-</div>
       </div>
+      <div id="live-until" class="live-until hidden"></div>
     </article>
 
     <div class="split">
@@ -48,11 +53,16 @@
         <div id="track-title">-</div>
         <div id="track-artist">-</div>
       </article>
-      <article class="card">
+      <article class="card next-show">
         <div class="caption">Nächste Show</div>
-        <div id="next-time">-</div>
-        <div id="next-dj">-</div>
-        <div id="next-show">-</div>
+        <div class="next-body">
+          <img id="next-image" class="hidden" alt="" />
+          <div>
+            <div id="next-time">-</div>
+            <div id="next-dj">-</div>
+            <div id="next-show">-</div>
+          </div>
+        </div>
       </article>
     </div>
 
@@ -115,6 +125,7 @@
     </div>
   </div>
 
+  <canvas id="snow"></canvas>
   <audio id="audio"></audio>
   <script src="app.js"></script>
 </body>

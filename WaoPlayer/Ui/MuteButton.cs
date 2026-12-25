@@ -55,35 +55,48 @@ internal sealed class MuteButton : Control
     {
         var g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
         g.Clear(Parent?.BackColor ?? Theme.Surface);
 
-        var rect = new Rectangle(1, 1, Width - 3, Height - 3);
+        var rect = new RectangleF(1.5f, 1.5f, Width - 4f, Height - 4f);
         using var fill = new SolidBrush(_hover ? Theme.SurfaceAlt : Theme.Surface);
         using var border = new Pen(_muted ? Theme.Danger : _accent, 1.4f);
         g.FillEllipse(fill, rect);
         g.DrawEllipse(border, rect);
 
-        using var icon = new SolidBrush(_muted ? Theme.Danger : Theme.TextPrimary);
-        g.FillRectangle(icon, 10, 14, 5, 8);
-        Point[] speaker =
+        var cx = Width / 2f;
+        var cy = Height / 2f;
+        var iconColor = _muted ? Theme.Danger : Theme.TextPrimary;
+        using var icon = new SolidBrush(iconColor);
+
+        var bodyLeft = cx - 8.2f;
+        var bodyTop = cy - 3.2f;
+        g.FillRectangle(icon, bodyLeft, bodyTop, 4.2f, 6.4f);
+
+        PointF[] speaker =
         [
-            new Point(14, 12),
-            new Point(22, 8),
-            new Point(22, 28),
-            new Point(14, 24)
+            new PointF(bodyLeft + 3.6f, cy - 3.4f),
+            new PointF(cx + 1.6f, cy - 7.2f),
+            new PointF(cx + 1.6f, cy + 7.2f),
+            new PointF(bodyLeft + 3.6f, cy + 3.4f)
         ];
         g.FillPolygon(icon, speaker);
 
-        using var wave = new Pen(_muted ? Theme.Danger : Theme.TextPrimary, 1.6f);
+        using var wave = new Pen(iconColor, 1.6f)
+        {
+            StartCap = LineCap.Round,
+            EndCap = LineCap.Round
+        };
+
         if (_muted)
         {
-            g.DrawLine(wave, 24, 12, 30, 24);
-            g.DrawLine(wave, 30, 12, 24, 24);
+            g.DrawLine(wave, cx + 3.6f, cy - 4.4f, cx + 8.4f, cy + 4.4f);
+            g.DrawLine(wave, cx + 8.4f, cy - 4.4f, cx + 3.6f, cy + 4.4f);
         }
         else
         {
-            g.DrawArc(wave, 20, 12, 8, 12, -50, 100);
-            g.DrawArc(wave, 22, 9, 12, 18, -50, 100);
+            g.DrawArc(wave, cx + 1.2f, cy - 4.6f, 6.2f, 9.2f, -55, 110);
+            g.DrawArc(wave, cx + 2.6f, cy - 7.0f, 9.0f, 14.0f, -55, 110);
         }
     }
 }
