@@ -1,4 +1,4 @@
-; We aRe oNe - Player Installer
+; ChoiceX - We aRe oNe - Player Installer
 ; Wird von build-release.ps1 mit /DAppVersion=<Version> und /DSourceDir=<Publish-Ordner> aufgerufen.
 
 #ifndef AppVersion
@@ -8,7 +8,7 @@
   #define SourceDir "..\dist\app"
 #endif
 
-#define AppName "We aRe oNe - Player"
+#define AppName "ChoiceX - We aRe oNe - Player"
 #define AppExe "WeAreOnePlayer.exe"
 
 [Setup]
@@ -23,7 +23,7 @@ DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\dist
-OutputBaseFilename=We-aRe-oNe-Player-Setup-{#AppVersion}
+OutputBaseFilename=ChoiceX-We-aRe-oNe-Player-Setup-{#AppVersion}
 SetupIconFile=..\WaoPlayer\Assets\wao-player.ico
 UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={#AppName}

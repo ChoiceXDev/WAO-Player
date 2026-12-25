@@ -120,7 +120,7 @@ function createWindow() {
     minWidth: 980,
     minHeight: 820,
     backgroundColor: "#0c0c10",
-    title: "We aRe oNe - Player",
+    title: "ChoiceX - We aRe oNe - Player",
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,

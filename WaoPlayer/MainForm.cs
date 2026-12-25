@@ -69,7 +69,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text = "We aRe oNe - Player";
+        Text = "ChoiceX - We aRe oNe - Player";
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = new Size(980, 820);
         Size = new Size(1040, 840);
@@ -98,7 +98,7 @@ internal sealed class MainForm : Form
         _audio.PlaybackFailed += (_, ex) => BeginInvoke(() =>
         {
             _playButton.IsPlaying = false;
-            MessageBox.Show(this, "Der Stream konnte nicht gestartet werden.\n" + ex.Message, "We aRe oNe - Player", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, "Der Stream konnte nicht gestartet werden.\n" + ex.Message, "ChoiceX - We aRe oNe - Player", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         });
 
         _refreshTimer.Tick += async (_, _) => await RefreshMetadataAsync();
@@ -752,7 +752,7 @@ internal sealed class MainForm : Form
 
         if (string.IsNullOrWhiteSpace(dialog.Email) || string.IsNullOrWhiteSpace(dialog.Password))
         {
-            MessageBox.Show(this, "Bitte E-Mail-Adresse und Passwort eingeben.", "We aRe oNe - Player", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, "Bitte E-Mail-Adresse und Passwort eingeben.", "ChoiceX - We aRe oNe - Player", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
@@ -764,7 +764,7 @@ internal sealed class MainForm : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "We aRe oNe - Player", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, ex.Message, "ChoiceX - We aRe oNe - Player", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally
         {
@@ -781,7 +781,7 @@ internal sealed class MainForm : Form
 
         if (!_accounts.IsLoggedIn(_currentStation))
         {
-            MessageBox.Show(this, "Bitte zuerst mit deinen WAO-Daten anmelden.", "We aRe oNe - Player", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, "Bitte zuerst mit deinen WAO-Daten anmelden.", "ChoiceX - We aRe oNe - Player", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
@@ -799,7 +799,7 @@ internal sealed class MainForm : Form
             string.IsNullOrWhiteSpace(dialog.Track) &&
             string.IsNullOrWhiteSpace(dialog.Artist))
         {
-            MessageBox.Show(this, "Bitte gib einen Gruß oder einen Musikwunsch ein.", "We aRe oNe - Player", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, "Bitte gib einen Gruß oder einen Musikwunsch ein.", "ChoiceX - We aRe oNe - Player", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
@@ -812,11 +812,11 @@ internal sealed class MainForm : Form
                 dialog.Track,
                 dialog.Message,
                 CancellationToken.None);
-            MessageBox.Show(this, result, "We aRe oNe - Player", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, result, "ChoiceX - We aRe oNe - Player", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "We aRe oNe - Player", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, ex.Message, "ChoiceX - We aRe oNe - Player", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally
         {
@@ -938,7 +938,7 @@ internal sealed class MainForm : Form
         var result = MessageBox.Show(
             this,
             "Möchtest du das DJ-Profil im Browser öffnen?",
-            "We aRe oNe - Player",
+            "ChoiceX - We aRe oNe - Player",
             MessageBoxButtons.YesNo,
             MessageBoxIcon.Question);
 
@@ -985,7 +985,7 @@ internal sealed class MainForm : Form
         var result = MessageBox.Show(
             this,
             $"Version {_pendingUpdate.Version} ist verfügbar. Jetzt herunterladen und installieren?",
-            "We aRe oNe - Player",
+            "ChoiceX - We aRe oNe - Player",
             MessageBoxButtons.YesNo,
             MessageBoxIcon.Question);
 
@@ -1001,7 +1001,7 @@ internal sealed class MainForm : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "Das Update konnte nicht installiert werden.\n" + ex.Message, "We aRe oNe - Player", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, "Das Update konnte nicht installiert werden.\n" + ex.Message, "ChoiceX - We aRe oNe - Player", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             _updateLabel.Text = $"Update {_pendingUpdate.Version} verfügbar – jetzt installieren";
         }
     }

@@ -13,7 +13,7 @@ internal sealed class UpdateInfo
 
 internal sealed class UpdateService : IDisposable
 {
-    private static readonly string[] SetupPrefixes = ["We-aRe-oNe-Player-Setup", "WAO-Player-Setup"];
+    private static readonly string[] SetupPrefixes = ["ChoiceX-We-aRe-oNe-Player-Setup", "We-aRe-oNe-Player-Setup", "WAO-Player-Setup"];
 
     private readonly HttpClient _httpClient;
     private readonly UpdateConfig _config;

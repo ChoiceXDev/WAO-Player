@@ -14,7 +14,7 @@ internal sealed class LoginForm : Form
 
     public LoginForm(string stationName, string? email, bool rememberMe)
     {
-        Text = "WAO Anmeldung";
+        Text = "ChoiceX - We aRe oNe - Player – Anmeldung";
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;

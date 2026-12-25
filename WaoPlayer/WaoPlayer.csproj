@@ -11,8 +11,8 @@
     <RootNamespace>WaoPlayer</RootNamespace>
     <AssemblyName>WeAreOnePlayer</AssemblyName>
     <DebugType>embedded</DebugType>
-    <Product>We aRe oNe - Player</Product>
-    <Description>We aRe oNe Radio Player</Description>
+    <Product>ChoiceX - We aRe oNe - Player</Product>
+    <Description>ChoiceX - We aRe oNe - Player</Description>
     <Version>1.0.1</Version>
     <AssemblyVersion>1.0.1.0</AssemblyVersion>
     <FileVersion>1.0.1.0</FileVersion>

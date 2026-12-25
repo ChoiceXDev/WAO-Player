@@ -21,7 +21,7 @@ internal static class AppInfo
         }
     }
 
-    public static string ProductName => "We aRe oNe - Player";
+    public static string ProductName => "ChoiceX - We aRe oNe - Player";
     public static string Credits => "ChoiceX";
     public static string Copyright => "© 2026 ChoiceX";
     public static string FooterText => $"{ProductName} {Version}  ·  {Credits}  ·  {Copyright}";

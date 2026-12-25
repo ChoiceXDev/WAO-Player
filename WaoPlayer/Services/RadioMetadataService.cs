@@ -23,6 +23,10 @@ internal sealed class RadioMetadataService : IDisposable
         @"<img\b[^>]*>",
         RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
+    private static readonly Regex ProfileArticleRegex = new(
+        @"<article\b[^>]*class=""[^""]*userattribute-page[^""]*""[^>]*>[\s\S]*?</article>",
+        RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
     private readonly HttpClient _httpClient;
     private readonly Dictionary<string, string?> _profileImageCache = new(StringComparer.OrdinalIgnoreCase);
 
@@ -166,8 +170,12 @@ internal sealed class RadioMetadataService : IDisposable
             return null;
         }
 
+        var article = ProfileArticleRegex.Match(html);
+        var searchHtml = article.Success ? article.Value : html;
+
+        string? portrait = null;
         string? fallback = null;
-        foreach (Match match in ProfileImageTagRegex.Matches(html))
+        foreach (Match match in ProfileImageTagRegex.Matches(searchHtml))
         {
             var tag = match.Value;
             var src = ReadHtmlAttribute(tag, "src");
@@ -178,28 +186,53 @@ internal sealed class RadioMetadataService : IDisposable
             }
 
             var decodedSrc = System.Net.WebUtility.HtmlDecode(src);
+            var width = ReadHtmlAttribute(tag, "width");
+            var isPortrait = string.Equals(width, "290", StringComparison.Ordinal);
+            var isLiveWidget = string.Equals(width, "100", StringComparison.Ordinal);
             var looksLikeProfile =
                 decodedSrc.Contains("userattribute", StringComparison.OrdinalIgnoreCase) ||
                 decodedSrc.Contains("com_image", StringComparison.OrdinalIgnoreCase) ||
                 decodedSrc.Contains("benutzer", StringComparison.OrdinalIgnoreCase) ||
-                tag.Contains("width=\"290\"", StringComparison.OrdinalIgnoreCase);
+                isPortrait;
 
-            if (!looksLikeProfile)
+            if (!looksLikeProfile || isLiveWidget)
             {
                 continue;
             }
 
             var absolute = ToAbsoluteUrl(station, decodedSrc);
-            if (!string.IsNullOrWhiteSpace(djName) &&
-                string.Equals(alt, djName, StringComparison.OrdinalIgnoreCase))
+            if (NamesMatch(alt, djName))
             {
                 return absolute;
+            }
+
+            if (isPortrait)
+            {
+                portrait ??= absolute;
             }
 
             fallback ??= absolute;
         }
 
-        return fallback;
+        return portrait ?? fallback;
+    }
+
+    private static bool NamesMatch(string left, string right)
+    {
+        var normalizedLeft = NormalizeName(left);
+        var normalizedRight = NormalizeName(right);
+        return normalizedLeft.Length > 0 &&
+               string.Equals(normalizedLeft, normalizedRight, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string NormalizeName(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return "";
+        }
+
+        return Regex.Replace(System.Net.WebUtility.HtmlDecode(value).Trim(), @"\s+", "");
     }
 
     private static string ReadHtmlAttribute(string tag, string name)
